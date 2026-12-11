@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://taperwrap.com/sitemap.xml
+Sitemap: https://taperwrap.app/sitemap.xml

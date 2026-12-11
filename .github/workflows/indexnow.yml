@@ -14,6 +14,6 @@ jobs:
       - name: Submit all URLs to IndexNow (Bing, Yandex, Seznam, Naver)
         run: |
           URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -e 's/<loc>//' -e 's/<\/loc>//' | jq -R . | jq -s -c .)
-          BODY=$(jq -n -c --arg host "taperwrap.com" --arg key "5607160d6dd2c5c3e17f5cfcf01cf06c" --arg loc "https://taperwrap.com/5607160d6dd2c5c3e17f5cfcf01cf06c.txt" --argjson urls "$URLS" '{host:$host,key:$key,keyLocation:$loc,urlList:$urls}')
+          BODY=$(jq -n -c --arg host "taperwrap.app" --arg key "5607160d6dd2c5c3e17f5cfcf01cf06c" --arg loc "https://taperwrap.app/5607160d6dd2c5c3e17f5cfcf01cf06c.txt" --argjson urls "$URLS" '{host:$host,key:$key,keyLocation:$loc,urlList:$urls}')
           echo "$BODY"
           curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
