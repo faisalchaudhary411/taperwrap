@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About TaperWrap – Free Tumbler Template Generator</title>
+<meta name="description" content="TaperWrap is a free, in-browser tumbler template generator for sublimation, vinyl and UV DTF, with true curved templates for tapered cups.">
+<link rel="canonical" href="https://taperwrap.com/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TaperWrap">
+<meta property="og:url" content="https://taperwrap.com/about/">
+<meta property="og:title" content="About TaperWrap – Free Tumbler Template Generator">
+<meta property="og:description" content="TaperWrap is a free, in-browser tumbler template generator for sublimation, vinyl and UV DTF, with true curved templates for tapered cups.">
+<meta property="og:image" content="https://taperwrap.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "About TaperWrap", "url": "https://taperwrap.com/about/", "isPartOf": {"@type": "WebSite", "name": "TaperWrap", "url": "https://taperwrap.com/"}}</script>
+<style>
+:root{--bg:#f6f4f0;--card:#ffffff;--ink:#1c1a17;--muted:#6b645c;--line:#e3ddd5;--accent:#0f766e;--accent-ink:#ffffff;--soft:#e6f2f0;--err:#b42318;--shape:#f1ede7;--radius:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--card:#1d1c19;--ink:#f1eee9;--muted:#a59e94;--line:#34312c;--accent:#2bb3a3;--accent-ink:#0b1513;--soft:#15302c;--err:#f97066;--shape:#2a2824}}
+:root[data-theme="dark"]{--bg:#141311;--card:#1d1c19;--ink:#f1eee9;--muted:#a59e94;--line:#34312c;--accent:#2bb3a3;--accent-ink:#0b1513;--soft:#15302c;--err:#f97066;--shape:#2a2824}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+h1{font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+.lede{color:var(--muted);margin:0;max-width:62ch}
+.tool{display:grid;gap:16px;margin:20px 0 8px}
+@media (min-width:900px){.tool{grid-template-columns:380px 1fr;align-items:start}.preview-card{position:sticky;top:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{font-size:1rem;margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label,.lbl{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:10px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.check{display:flex;gap:8px;align-items:center;font-size:.95rem;margin:8px 0}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.file{display:block;border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--muted)}
+.file:hover{border-color:var(--accent)}
+.file input{display:none}
+.file strong{color:var(--ink)}
+.hint{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+.preview-wrap{background:repeating-conic-gradient(var(--shape) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:10px;padding:10px;display:flex;justify-content:center;align-items:center;min-height:200px;overflow:hidden}
+#pv{max-width:100%;height:auto;display:block}
+.readout{margin:12px 0 4px;font-size:.95rem}
+.readout b{font-size:1.1rem}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.legend span::before{content:"";display:inline-block;width:14px;height:0;border-top:2px dashed currentColor;margin-right:6px;vertical-align:middle}
+.lg-bleed{color:#2b6cb0}.lg-seam{color:#d9480f}
+.err{color:var(--err);font-size:.9rem;min-height:1.2em;margin:6px 0 0}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.btn{border:0;border-radius:10px;padding:12px 8px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:wait}
+.export-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+article{margin:28px 0}
+article h2{font-size:1.35rem;margin:28px 0 10px;letter-spacing:-.01em}
+article h3{font-size:1.05rem;margin:18px 0 6px}
+article p,article li{max-width:70ch}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.92rem;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--soft)}
+footer{color:var(--muted);font-size:.85rem;padding:24px 0 40px;border-top:1px solid var(--line);margin-top:24px}
+
+.crumbs{font-size:.85rem;color:var(--muted);margin:0 0 6px}.crumbs a{color:var(--muted)}
+a{color:var(--accent)}
+.glance{min-width:0}.glance th{background:transparent;font-weight:500;color:var(--muted);width:55%}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.sizes a{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-size:.9rem}
+.sizes a[aria-current=page]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+footer nav{margin-bottom:10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;display:block}
+.topnav{display:flex;gap:14px;font-size:.92rem}.topnav a{color:var(--muted);text-decoration:none}.topnav a:hover{color:var(--accent)}
+@media (max-width:420px){.topnav a.hide-sm{display:none}}
+footer .legal{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0}
+footer .legal a{color:var(--muted)}
+.prose{max-width:70ch;margin:8px 0 40px}.prose h2{font-size:1.25rem;margin:26px 0 8px}
+.prose .updated{color:var(--muted);font-size:.9rem}
+.contact-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:16px 0}
+.contact-card a.btn{display:inline-block;text-decoration:none;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="brand" href="../"><img src="../logo.svg" alt="" width="34" height="34">TaperWrap</a><nav class="topnav" aria-label="Main"><a href="../">Generator</a><a href="../tumbler-template-size-chart/">Size chart</a><a class="hide-sm" href="../about/">About</a></nav></div>
+<header><p class="crumbs"><a href="../">TaperWrap</a> › About TaperWrap</p><h1>About TaperWrap</h1></header>
+<main class="prose">
+<p><strong>TaperWrap</strong> is a free tumbler template generator for people who make custom drinkware: sublimation tumblers, vinyl wraps, UV DTF and printable waterslide.</p>
+<h2>Why it exists</h2>
+<p>Finding the right template size is one of the most frustrating parts of making a tumbler. Most "template size" pages give one vague number, and almost none handle tapered cups properly. A rectangle printed on a tapered tumbler slopes as it wraps and leaves a step at the seam.</p>
+<p>TaperWrap works out the exact shape from your own measurements. For a tapered cup it calculates the curved arc and warps your design to fit, so the wrap sits level and the seam meets.</p>
+<h2>How it works</h2>
+<ul>
+<li>Everything runs in your browser. Your designs are never uploaded.</li>
+<li>Downloads are print-ready: 300 DPI PNG, PDF at true size, and SVG in real inches for Cricut and Silhouette.</li>
+<li>No sign-up and no watermark.</li>
+</ul>
+<h2>A note on sizes</h2>
+<p>The presets are typical measurements for popular blanks. Brands vary, so always measure your own cup and test on a scrap print before a full run.</p>
+<p>Questions or a size request? <a href="../contact/">Get in touch</a>.</p>
+</main>
+<footer><nav aria-label="All templates"><a href="../">Generator</a> · <a href="../20-oz-skinny-tumbler-template/">20 oz skinny</a> · <a href="../20-oz-tapered-tumbler-template/">20 oz tapered</a> · <a href="../30-oz-skinny-tumbler-template/">30 oz skinny</a> · <a href="../16-oz-glass-can-template/">16 oz glass can</a> · <a href="../24-oz-cold-cup-template/">24 oz cold cup</a> · <a href="../40-oz-tumbler-template/">40 oz tumbler</a> · <a href="../tapered-tumbler-template/">Tapered maker</a> · <a href="../tumbler-template-size-chart/">Size chart</a></nav><nav class="legal" aria-label="Site"><a href="../about/">About</a><a href="../contact/">Contact</a><a href="../privacy/">Privacy Policy</a><a href="../terms/">Terms of Use</a></nav>© 2026 TaperWrap. Free tumbler template generator for sublimation, vinyl and UV DTF crafters. Measurements are typical estimates; always test on a scrap print first.</footer>
+</div>
+</body>
+</html>
