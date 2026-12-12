@@ -10,7 +10,7 @@ var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: 
 
 var st={preset:TW.preset||"custom",unit:"in",meas:"circ",shape:"straight",top:9.25,bot:9.25,h:8.2,bleed:0.1,overlap:0.25,
   mug:false,mugD:0,mugH:0,fit:"stretch",place:"wrap",dtW:3,dtTop:1,dtX:0,dpi:300,mirror:false,guides:true,page:"exact",expGuides:false,
-  src:null,srcName:"",sampleKind:"waves",view:TW.view||"flat",bg:0,layout:"single",fmt:"square"};
+  src:null,srcName:"",recipe:null,sampleKind:"waves",view:TW.view||"flat",bg:0,layout:"single",fmt:"square"};
 
 function applyPreset(key){
   var p=PRESETS[key];if(!p)return;
@@ -492,6 +492,7 @@ function drawAll(){
   html+="<br><span class=\"hint\">"+Math.round(eg.W*st.dpi)+" × "+Math.round(eg.H*st.dpi)+" px at "+st.dpi+" DPI</span>";
   $("readout").innerHTML=html;
   var dl=$("dlHead");if(dl)dl.textContent=eg.decalOnly?"Download decal artwork":"Download template";
+  var q=qualityHTML(g),qe=$("quality");if(qe){qe.className="quality "+q.cls;qe.textContent=q.msg;qe.hidden=!q.msg;}
   var dx=$("dxfNote");if(dx)dx.hidden=!eg.decalOnly&&true;
   savePrefs();
 }
@@ -519,7 +520,7 @@ function download(blob,name){var u=URL.createObjectURL(blob),a=document.createEl
 function busy(btn,on,label){btn.disabled=on;btn.textContent=on?"…":label;}
 function wait(){return new Promise(function(r){setTimeout(r,40);});}
 function toBlob(c,type,q){return new Promise(function(res){c.toBlob(res,type,q);});}
-function tooBig(g,dpi){if(g.W*dpi*g.H*dpi>45e6){$("err").textContent="That template is very large for this device. Try 150 DPI.";return true;}return false;}
+function tooBig(g,dpi){if(g.W*dpi*g.H*dpi>45e6){setErr("That template is very large for this device. Try 150 DPI.");return true;}return false;}
 function exportCanvas(g,dpi){
   var cut=st.expGuides||!st.src;
   if(g.decalOnly){
@@ -583,7 +584,7 @@ async function exportPDF(g){
         var pwI=o[0]/72-2*M,phI=o[1]/72-2*M,cols=Math.max(1,Math.ceil((Wi-OV)/(pwI-OV))),rows=Math.max(1,Math.ceil((Hi-OV)/(phI-OV)));
         if(!best||cols*rows<best.cols*best.rows)best={pw:o[0],ph:o[1],pwI:pwI,phI:phI,cols:cols,rows:rows};
       });
-      if(best.cols*best.rows>30){$("err").textContent="That would take more than 30 pages. Pick a bigger page size.";return null;}
+      if(best.cols*best.rows>30){setErr("That would take more than 30 pages. Pick a bigger page size.");return null;}
       var tdpi=Math.min(dpi,(best.pw/72)*(best.ph/72)*dpi*dpi>20e6?200:dpi);
       var big=tdpi===dpi?c:exportCanvas(g,tdpi);
       for(var r=0;r<best.rows;r++){for(var cl=0;cl<best.cols;cl++){
@@ -654,18 +655,18 @@ function bindDownloads(){
   $("bPng").addEventListener("click",async function(){
     var g=exportGeom(geom(st)),b=this;if(g.error||tooBig(g,st.dpi))return;busy(b,true,"PNG");await wait();
     try{var c=exportCanvas(g,st.dpi),blob=await toBlob(c,"image/png");var out=pngWithDpi(await blob.arrayBuffer(),st.dpi);download(new Blob([out],{type:"image/png"}),nameFor(g,"png"));}
-    catch(e){$("err").textContent="Couldn't create the PNG on this device. Try 150 DPI.";}
+    catch(e){setErr("Couldn't create the PNG on this device. Try 150 DPI.");}
     busy(b,false,"PNG");
   });
   $("bPdf").addEventListener("click",async function(){
     var g=exportGeom(geom(st)),b=this;if(g.error||tooBig(g,st.dpi))return;busy(b,true,"PDF");await wait();
     try{var blob=await exportPDF(g);if(blob)download(blob,nameFor(g,"pdf"));}
-    catch(e){$("err").textContent="Couldn't create the PDF on this device. Try 150 DPI.";}
+    catch(e){setErr("Couldn't create the PDF on this device. Try 150 DPI.");}
     busy(b,false,"PDF");
   });
   $("bSvg").addEventListener("click",async function(){
     var g=exportGeom(geom(st)),b=this;if(g.error)return;busy(b,true,"SVG");await wait();
-    try{download(new Blob([makeSVG(g)],{type:"image/svg+xml"}),nameFor(g,"svg"));}catch(e){$("err").textContent="Couldn't create the SVG.";}
+    try{download(new Blob([makeSVG(g)],{type:"image/svg+xml"}),nameFor(g,"svg"));}catch(e){setErr("Couldn't create the SVG.");}
     busy(b,false,"SVG");
   });
   $("bDxf").addEventListener("click",function(){
@@ -677,8 +678,227 @@ function bindDownloads(){
     try{
       var c=buildMockup(sz[0],sz[1],1);if(!c)return;
       var blob=await toBlob(c,"image/png");download(blob,"taperwrap-mockup-"+slug()+"-"+st.layout+"-"+st.fmt+".png");
-    }catch(e){$("err").textContent="Couldn't create the mockup on this device.";}
+    }catch(e){setErr("Couldn't create the mockup on this device.");}
     busy(b,false,"Download mockup");
+  });
+}
+
+/* ---------- helpers for blank files, quality, save and share ---------- */
+function setErr(t){var e=$("err");if(e)e.textContent=t;}
+function withState(over,fn){
+  var bak={},k;for(k in over){bak[k]=st[k];st[k]=over[k];}
+  var done=function(){for(var k2 in bak)st[k2]=bak[k2];};
+  try{var r=fn();if(r&&r.then)return r.then(function(v){done();return v;},function(e){done();throw e;});done();return r;}
+  catch(e){done();throw e;}
+}
+function blankState(key){
+  var p=PRESETS[key];
+  return {preset:key,shape:p.shape,top:p.top,bot:p.bot,h:p.h,overlap:p.ov!==undefined?p.ov:0.25,mug:!!p.mug,bleed:0.1,src:null,mirror:false,guides:true,expGuides:true,place:"wrap",dpi:300,page:"exact",unit:"in",meas:"circ"};
+}
+async function blankDownload(key,fmt,btn){
+  if(!PRESETS[key])return;
+  var label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="…";}
+  await wait();
+  try{
+    await withState(blankState(key),async function(){
+      var g=geom(st);if(g.error)return;
+      var nm="taperwrap-blank-"+key+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in.";
+      if(fmt==="png"){var c=exportCanvas(g,300),blob=await toBlob(c,"image/png");download(new Blob([pngWithDpi(await blob.arrayBuffer(),300)],{type:"image/png"}),nm+"png");}
+      else if(fmt==="pdf"){var b=await exportPDF(g);if(b)download(b,nm+"pdf");}
+      else if(fmt==="svg"){download(new Blob([makeSVG(g)],{type:"image/svg+xml"}),nm+"svg");}
+      else if(fmt==="dxf"){download(new Blob([makeDXF(g)],{type:"application/dxf"}),nm+"dxf");}
+    });
+  }catch(e){setErr("Couldn't create that file on this device.");}
+  if(btn){btn.disabled=false;btn.textContent=label;}
+}
+function bindBlank(){
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-bk]");if(!b)return;
+    blankDownload(b.dataset.bk,b.dataset.bf,b);
+  });
+  var grid=$("blank-grid");if(!grid)return;
+  var cs=getComputedStyle(document.documentElement),tint=cs.getPropertyValue("--tint").trim()||"#e0efed",ink=cs.getPropertyValue("--ink").trim()||"#222";
+  Object.keys(PRESETS).forEach(function(key){
+    var p=PRESETS[key],card=document.createElement("div");card.className="bcard";
+    card.innerHTML="<canvas aria-hidden=\"true\"></canvas><h3></h3><p class=\"hint\"></p><div class=\"btns\"><button class=\"btn\" data-bk=\""+key+"\" data-bf=\"png\" type=\"button\">PNG</button><button class=\"btn\" data-bk=\""+key+"\" data-bf=\"pdf\" type=\"button\">PDF</button><button class=\"btn alt\" data-bk=\""+key+"\" data-bf=\"svg\" type=\"button\">SVG</button><button class=\"btn alt\" data-bk=\""+key+"\" data-bf=\"dxf\" type=\"button\">DXF</button></div>";
+    card.querySelector("h3").textContent=p.name||key;
+    withState(blankState(key),function(){
+      var g=geom(st),cv=card.querySelector("canvas"),k=Math.min(260/g.W,130/g.H)*(window.devicePixelRatio||1);
+      render(g,k,{fill:tint,guides:true,outline:ink,lw:1.2},cv);cv.style.width=(cv.width/(window.devicePixelRatio||1))+"px";
+      card.querySelector("p").textContent=g.W.toFixed(2)+" × "+g.H.toFixed(2)+" in template, "+Math.round(g.W*300)+" × "+Math.round(g.H*300)+" px at 300 DPI";
+    });
+    grid.appendChild(card);
+  });
+}
+function qualityHTML(g){
+  if(!st.src||g.error)return {cls:"",msg:""};
+  var S=st.src,Cavg=(g.Ctop+g.Cbot)/2,tot=g.Hs+2*g.b,dpiX,dpiY;
+  if(st.place==="decal"){dpiX=S.width/st.dtW;dpiY=dpiX;}
+  else{var cr=cropRect(g,S);dpiX=cr.cw/Cavg;dpiY=cr.ch/tot;}
+  var dpi=Math.min(dpiX,dpiY),need=Math.ceil(Cavg*300)+" × "+Math.ceil(tot*300)+" px";
+  var cls,msg;
+  if(st.place==="decal"){need=Math.ceil(st.dtW*300)+" px wide";}
+  if(dpi>=250){cls="ok";msg="Sharp: about "+Math.round(dpi)+" DPI at this size.";}
+  else if(dpi>=150){cls="warn";msg="Usable, but it may look soft: about "+Math.round(dpi)+" DPI. For 300 DPI use an image about "+need+".";}
+  else{cls="bad";msg="Too low: about "+Math.round(dpi)+" DPI, so it will print blurry. Use an image about "+need+".";}
+  if(st.place!=="decal"&&st.fit==="stretch"){var r=(S.width/S.height)/(Cavg/tot);if(r>1.15||r<0.87)msg+=" The image shape doesn't match the cup, so it will look "+(r>1?"squeezed":"stretched")+". Try Fill and crop.";}
+  return {cls:cls,msg:msg};
+}
+
+/* ---------- save and share ---------- */
+var SAVE_KEYS=["preset","unit","meas","shape","top","bot","h","bleed","overlap","mug","mugD","mugH","fit","place","dtW","dtTop","dtX"];
+function snapshot(){var o={};SAVE_KEYS.forEach(function(k){o[k]=st[k];});return o;}
+function applySnapshot(o){SAVE_KEYS.forEach(function(k){if(o&&o[k]!==undefined)st[k]=o[k];});}
+function loadSaved(){try{return JSON.parse(localStorage.getItem("tw-saved")||"[]");}catch(e){return [];}}
+function putSaved(a){try{localStorage.setItem("tw-saved",JSON.stringify(a));return true;}catch(e){return false;}}
+function msg(t){var m=$("saveMsg");if(m)m.textContent=t;}
+function imageToDataURL(S){
+  var t=document.createElement("canvas");t.width=S.width;t.height=S.height;t.getContext("2d").putImageData(S,0,0);
+  var sc=Math.min(1,1400/Math.max(S.width,S.height)),c=document.createElement("canvas");c.width=Math.round(S.width*sc);c.height=Math.round(S.height*sc);
+  var x=c.getContext("2d");x.drawImage(t,0,0,c.width,c.height);
+  var d=x.getImageData(0,0,c.width,c.height).data,alpha=false;for(var i=3;i<d.length;i+=4*89){if(d[i]<250){alpha=true;break;}}
+  return alpha?c.toDataURL("image/png"):c.toDataURL("image/jpeg",0.86);
+}
+function dataURLToImage(url){
+  return new Promise(function(res,rej){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext("2d");x.drawImage(im,0,0);res(x.getImageData(0,0,c.width,c.height));};im.onerror=rej;im.src=url;});
+}
+function refreshSaved(){
+  var sel=$("saved");if(!sel)return;var a=loadSaved();sel.innerHTML="";
+  if(!a.length){var o=document.createElement("option");o.value="";o.textContent="Nothing saved yet";sel.appendChild(o);}
+  a.forEach(function(it){var o=document.createElement("option");o.value=String(it.id);o.textContent=it.name;sel.appendChild(o);});
+  $("bLoad").disabled=!a.length;$("bDelSaved").disabled=!a.length;
+}
+async function saveProject(){
+  var a=loadSaved(),nm=(PRESETS[st.preset]?PRESETS[st.preset].name:"Custom size")+" · "+new Date().toLocaleDateString();
+  var item={id:Date.now(),name:nm,s:snapshot(),r:st.recipe||null,img:null};
+  if(st.src&&!st.recipe){try{item.img=imageToDataURL(st.src);}catch(e){}}
+  a.unshift(item);a=a.slice(0,8);
+  if(putSaved(a)){msg("Saved in this browser."+(item.img?"":(st.src&&!st.recipe?" The image was too big to store, so only the settings were saved.":"")));}
+  else{item.img=null;a[0]=item;if(putSaved(a))msg("Saved the settings. The image was too big for this browser to store.");else msg("Couldn't save. Your browser's storage is full or blocked.");}
+  refreshSaved();
+}
+async function loadProject(){
+  var id=$("saved").value,it=loadSaved().filter(function(x){return String(x.id)===id;})[0];if(!it)return;
+  applySnapshot(it.s);st.src=null;st.srcName="";st.recipe=null;
+  if(it.r){st.recipe=it.r;await regenFromRecipe();}
+  else if(it.img){try{st.src=await dataURLToImage(it.img);st.srcName="Saved design";}catch(e){}}
+  writeInputs();update();msg("Loaded.");
+}
+function deleteProject(){
+  var id=$("saved").value,a=loadSaved().filter(function(x){return String(x.id)!==id;});putSaved(a);refreshSaved();msg("Deleted.");
+}
+function shareLink(){
+  var p={s:snapshot(),r:st.recipe||null,v:st.view};
+  var enc=btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+  return location.origin+location.pathname+"#s="+encodeURIComponent(enc);
+}
+async function copyShare(){
+  var url=shareLink();
+  try{if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({title:"TaperWrap template",url:url});msg("Shared.");return;}}catch(e){}
+  try{await navigator.clipboard.writeText(url);msg("Link copied."+(st.src&&!st.recipe?" Uploaded images can't be shared; the link opens the same size and settings.":""));}
+  catch(e){var inp=$("shareBox");if(inp){inp.hidden=false;inp.value=url;inp.select();}msg("Copy the link from the box.");}
+}
+async function applyHash(){
+  var h=location.hash;if(h.indexOf("#s=")!==0)return false;
+  try{
+    var p=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(3))))));
+    applySnapshot(p.s);if(p.v)st.view=p.v;
+    if(p.r){st.recipe=p.r;await regenFromRecipe();}
+    return true;
+  }catch(e){return false;}
+}
+
+/* ---------- design maker (text, names, patterns) ---------- */
+var FONTS=[{id:"pacifico",name:"Pacifico",file:"pacifico.woff2",w:"400"},{id:"dancing",name:"Dancing Script",file:"dancing.woff2",w:"700"},{id:"bebas",name:"Bebas Neue",file:"bebas.woff2",w:"400"},{id:"playfair",name:"Playfair Display",file:"playfair.woff2",w:"700"},{id:"montserrat",name:"Montserrat",file:"montserrat.woff2",w:"800"},{id:"bricolage",name:"Bricolage Grotesque",file:"bricolage.woff2",w:"200 800"}];
+var fontsP=null;
+function loadFonts(){
+  if(fontsP)return fontsP;
+  var base=TW.base||"";
+  fontsP=Promise.all(FONTS.map(function(f){try{var ff=new FontFace("TW "+f.name,"url("+base+"fonts/"+f.file+")",{weight:f.w});document.fonts.add(ff);return ff.load().catch(function(){});}catch(e){return null;}}));
+  return fontsP;
+}
+function fontCss(id,px){var f=FONTS.filter(function(x){return x.id===id;})[0]||FONTS[0];var w=f.w.indexOf(" ")>0?"700":f.w;return w+" "+px+"px \"TW "+f.name+"\",system-ui,sans-serif";}
+var TEMPLATES=[
+ {id:"stripe",name:"Pink stripes",bg:"stripes",c1:"#ffd6e0",c2:"#ffffff",ps:12,text:"Emma",sub:"",font:"pacifico",tc:"#c2185b",stroke:"#ffffff",sw:2,size:30,rep:1},
+ {id:"bold",name:"Bold name",bg:"solid",c1:"#14213d",c2:"#14213d",ps:12,text:"ALEX",sub:"EST. 2026",font:"bebas",tc:"#fca311",stroke:"#14213d",sw:0,size:34,rep:1},
+ {id:"polka",name:"Polka script",bg:"dots",c1:"#fff1e6",c2:"#f4a261",ps:14,text:"Sophia",sub:"",font:"dancing",tc:"#7b2d26",stroke:"#fff1e6",sw:2,size:30,rep:1},
+ {id:"mama",name:"Mama hearts",bg:"hearts",c1:"#ffe3ea",c2:"#e63972",ps:9,text:"Mama",sub:"",font:"pacifico",tc:"#ffffff",stroke:"#9d174d",sw:2,size:34,rep:1},
+ {id:"team",name:"Team checks",bg:"checks",c1:"#111111",c2:"#ffffff",ps:16,text:"TEAM",sub:"GO!",font:"bebas",tc:"#ffd60a",stroke:"#111111",sw:2,size:36,rep:1},
+ {id:"waves",name:"Good vibes",bg:"waves",c1:"#d9f2ef",c2:"#2a9d8f",ps:6,text:"Good Vibes",sub:"only",font:"montserrat",tc:"#ffffff",stroke:"#14534d",sw:2,size:20,rep:1},
+ {id:"stars",name:"Starry dream",bg:"stars",c1:"#10224a",c2:"#ffd166",ps:9,text:"Dream Big",sub:"",font:"playfair",tc:"#ffffff",stroke:"#10224a",sw:2,size:22,rep:1},
+ {id:"leopard",name:"Leopard",bg:"leopard",c1:"#e9b872",c2:"#4a2c1a",ps:9,text:"Brianna",sub:"",font:"pacifico",tc:"#ffffff",stroke:"#4a2c1a",sw:2,size:28,rep:1}
+];
+function heartPath(x,cx,cy,s){x.beginPath();x.moveTo(cx,cy+s*0.9);x.bezierCurveTo(cx-s*1.5,cy-s*0.1,cx-s*0.7,cy-s*1.1,cx,cy-s*0.35);x.bezierCurveTo(cx+s*0.7,cy-s*1.1,cx+s*1.5,cy-s*0.1,cx,cy+s*0.9);x.closePath();}
+function starPath(x,cx,cy,r,rot){x.beginPath();for(var i=0;i<10;i++){var a=rot+i*PI/5-PI/2,rr=i%2?r*0.45:r;x[i?"lineTo":"moveTo"](cx+rr*Math.cos(a),cy+rr*Math.sin(a));}x.closePath();}
+function drawDesign(o,W,H){
+  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var n=Math.max(4,Math.round(o.ps)),R=rng(31+o.bg.length*7+n),i,j;
+  function wrapAt(px,r,fn){fn(px);if(px-r<0)fn(px+W);if(px+r>W)fn(px-W);}
+  if(o.bg!=="none"){
+    x.fillStyle=o.c1;x.fillRect(0,0,W,H);
+    if(o.bg==="gradient"){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,o.c1);g.addColorStop(1,o.c2);x.fillStyle=g;x.fillRect(0,0,W,H);}
+    else if(o.bg==="stripes"){x.fillStyle=o.c2;var sw=W/(n*2);for(i=0;i<n;i++)x.fillRect((i*2+1)*sw,0,sw,H);}
+    else if(o.bg==="checks"){var m=n+(n%2),s=W/m;x.fillStyle=o.c2;for(i=0;i<Math.ceil(H/s);i++)for(j=0;j<m;j++)if((i+j)%2)x.fillRect(j*s,i*s,s+1,s+1);}
+    else if(o.bg==="dots"){var s2=W/n;x.fillStyle=o.c2;for(i=0;i<Math.ceil(H/s2)+1;i++)for(j=0;j<n;j++){var cx=(j+0.5+(i%2?0.5:0))*s2;x.beginPath();x.arc(cx%W,(i+0.5)*s2,s2*0.2,0,2*PI);x.fill();}}
+    else if(o.bg==="waves"){var bh=H/n*1.2,amp=bh*0.35;x.fillStyle=o.c2;for(i=-1;i<Math.ceil(H/(bh*2))+1;i++){var by=i*bh*2+bh*0.5;x.beginPath();x.moveTo(0,by+bh);for(var px=0;px<=W;px+=6)x.lineTo(px,by+amp*Math.sin(2*PI*5*px/W));for(px=W;px>=0;px-=6)x.lineTo(px,by+bh+amp*Math.sin(2*PI*5*px/W));x.closePath();x.fill();}}
+    else if(o.bg==="stars"||o.bg==="hearts"){var cnt=Math.round(n*n*0.9),sz=W/n*0.34;x.fillStyle=o.c2;for(i=0;i<cnt;i++){var sx=R()*W,sy=R()*H,ss=sz*(0.6+R()*0.7),rot=R()*1.2-0.6;(function(sx,sy,ss,rot){wrapAt(sx,ss*1.6,function(px){if(o.bg==="stars")starPath(x,px,sy,ss,rot);else heartPath(x,px,sy,ss);x.fill();});})(sx,sy,ss,rot);}}
+    else if(o.bg==="leopard"){var cnt2=Math.round(n*n*1.1),sz2=W/n*0.3;for(i=0;i<cnt2;i++){var lx=R()*W,ly=R()*H,ls=sz2*(0.6+R()*0.8),la=R()*PI;(function(lx,ly,ls,la){wrapAt(lx,ls*2,function(px){x.save();x.translate(px,ly);x.rotate(la);x.fillStyle=o.c2;x.beginPath();x.ellipse(0,0,ls,ls*0.7,0,0,2*PI);x.fill();x.fillStyle=o.c1;x.beginPath();x.ellipse(ls*0.1,0,ls*0.55,ls*0.35,0,0,2*PI);x.fill();x.restore();});})(lx,ly,ls,la);}}
+  }
+  var segW=W/o.rep,lines=[o.text||"",o.sub||""],size=H*o.size/100;
+  for(i=0;i<o.rep;i++){
+    var tx=(i+0.5)*segW,main=lines[0],sub=lines[1],ms=size;
+    if(main){x.font=fontCss(o.font,ms);var tw=x.measureText(main).width;if(tw>segW*0.9)ms*=segW*0.9/tw;}
+    var ss2=Math.min(ms*0.4,size*0.45);
+    var yMain=sub?H*0.5-ss2*0.55:H*0.5,ySub=yMain+ms*0.62+ss2*0.55;
+    x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";
+    if(main){x.font=fontCss(o.font,ms);if(o.sw>0){x.strokeStyle=o.stroke;x.lineWidth=ms*0.07*o.sw;x.strokeText(main,tx,yMain);}x.fillStyle=o.tc;x.fillText(main,tx,yMain);}
+    if(sub){x.font=fontCss(o.font,ss2);var sw2=x.measureText(sub).width;if(sw2>segW*0.9){ss2*=segW*0.9/sw2;x.font=fontCss(o.font,ss2);}
+      if(o.sw>0){x.strokeStyle=o.stroke;x.lineWidth=ss2*0.07*o.sw;x.strokeText(sub,tx,ySub);}x.fillStyle=o.tc;x.fillText(sub,tx,ySub);}
+  }
+  return c;
+}
+function designDims(){
+  var g=geom(st);if(g.error)return {W:3000,H:1500};
+  if(st.place==="decal")return {W:Math.min(3000,Math.max(1200,Math.round(st.dtW*300))),H:Math.round(Math.min(3000,Math.max(1200,Math.round(st.dtW*300)))/3)};
+  var Cavg=(g.Ctop+g.Cbot)/2,tot=g.Hs+2*g.b,W=Math.min(4200,Math.ceil(320*Cavg));
+  return {W:W,H:Math.round(W*tot/Cavg)};
+}
+async function regenFromRecipe(){
+  if(!st.recipe)return;
+  await loadFonts();
+  var d=designDims(),c=drawDesign(st.recipe,d.W,d.H);
+  st.src=c.getContext("2d").getImageData(0,0,d.W,d.H);st.srcName="Made here";
+}
+var D=null;
+function setDesignerInputs(){
+  $("dgText").value=D.text;$("dgSub").value=D.sub;$("dgFont").value=D.font;$("dgTc").value=D.tc;$("dgStroke").value=D.sw+"";$("dgStrokeC").value=D.stroke;
+  $("dgSize").value=D.size;$("dgRep").value=D.rep;$("dgBg").value=D.bg;$("dgC1").value=D.c1;$("dgC2").value=D.c2;$("dgPs").value=D.ps;
+  document.querySelectorAll("#dgTpl button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.tpl===D.id));});
+}
+function readDesigner(){
+  D.text=$("dgText").value;D.sub=$("dgSub").value;D.font=$("dgFont").value;D.tc=$("dgTc").value;D.sw=+$("dgStroke").value;D.stroke=$("dgStrokeC").value;
+  D.size=+$("dgSize").value;D.rep=+$("dgRep").value;D.bg=$("dgBg").value;D.c1=$("dgC1").value;D.c2=$("dgC2").value;D.ps=+$("dgPs").value;
+}
+function drawDesignerPreview(){
+  var d=designDims(),pw=900,ph=Math.round(pw*d.H/d.W),cv=$("dgCanvas");
+  var c=drawDesign(D,pw,ph);cv.width=pw;cv.height=ph;cv.getContext("2d").drawImage(c,0,0);
+}
+async function openDesigner(){
+  var dlg=$("designer");if(!dlg)return;
+  if(!D){D=JSON.parse(JSON.stringify(st.recipe||TEMPLATES[0]));}
+  if(!$("dgTpl").children.length){TEMPLATES.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="linkbtn";b.dataset.tpl=t.id;b.textContent=t.name;b.addEventListener("click",function(){D=JSON.parse(JSON.stringify(t));setDesignerInputs();drawDesignerPreview();});$("dgTpl").appendChild(b);});}
+  if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+  setDesignerInputs();await loadFonts();drawDesignerPreview();
+}
+function bindDesigner(){
+  var dlg=$("designer");if(!dlg||!$("openDesigner"))return;
+  $("openDesigner").addEventListener("click",openDesigner);
+  ["dgText","dgSub","dgFont","dgTc","dgStroke","dgStrokeC","dgSize","dgRep","dgBg","dgC1","dgC2","dgPs"].forEach(function(id){$(id).addEventListener("input",function(){readDesigner();drawDesignerPreview();});$(id).addEventListener("change",function(){readDesigner();drawDesignerPreview();});});
+  $("dgCancel").addEventListener("click",function(){dlg.close?dlg.close():dlg.removeAttribute("open");});
+  $("dgUse").addEventListener("click",async function(){
+    readDesigner();await loadFonts();var d=designDims(),c=drawDesign(D,d.W,d.H);
+    st.src=c.getContext("2d").getImageData(0,0,d.W,d.H);st.srcName="Made here: "+(D.text||"design");st.recipe=JSON.parse(JSON.stringify(D));
+    dlg.close?dlg.close():dlg.removeAttribute("open");writeInputs();update();
   });
 }
 
@@ -717,10 +937,10 @@ function loadImage(file){
     var max=4000,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
     var c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
     var x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
-    try{st.src=x.getImageData(0,0,c.width,c.height);st.srcName=file.name;}catch(e){st.src=null;$("err").textContent="Couldn't read that image.";}
+    try{st.src=x.getImageData(0,0,c.width,c.height);st.srcName=file.name;st.recipe=null;}catch(e){st.src=null;setErr("Couldn't read that image.");}
     URL.revokeObjectURL(url);writeInputs();update();
   };
-  img.onerror=function(){$("err").textContent="That file isn't an image this browser can open.";URL.revokeObjectURL(url);};
+  img.onerror=function(){setErr("That file isn't an image this browser can open.");URL.revokeObjectURL(url);};
   img.src=url;
 }
 function bindInputs(){
@@ -755,21 +975,24 @@ function bindInputs(){
     ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("over");});});
     dz.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)loadImage(f);});}
   document.querySelectorAll("[data-sample]").forEach(function(b){b.addEventListener("click",function(){
-    readInputs();var g=geom(st);if(g.error)return;st.sampleKind=b.dataset.sample;st.src=sampleFor(g);st.srcName="Sample: "+b.textContent.trim();writeInputs();update();});});
-  $("clearImg").addEventListener("click",function(){st.src=null;st.srcName="";$("file").value="";writeInputs();update();});
+    readInputs();var g=geom(st);if(g.error)return;st.sampleKind=b.dataset.sample;st.src=sampleFor(g);st.srcName="Sample: "+b.textContent.trim();st.recipe=null;writeInputs();update();});});
+  $("clearImg").addEventListener("click",function(){st.src=null;st.srcName="";st.recipe=null;$("file").value="";writeInputs();update();});
+  $("bSave").addEventListener("click",saveProject);$("bLoad").addEventListener("click",loadProject);$("bDelSaved").addEventListener("click",deleteProject);$("bShare").addEventListener("click",copyShare);
   var sb=$("spinBtn");if(sb)sb.addEventListener("click",function(){if(view3d){view3d.auto=!view3d.auto;view3d.userTouched=false;sb.setAttribute("aria-pressed",String(view3d.auto));sb.textContent=view3d.auto?"Pause spin":"Spin";}});
   window.addEventListener("resize",update);
   if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",update);
 }
 
 var hero=null,view3d=null;
-function init(){
+async function init(){
+  bindBlank();
+  if(!$("preset"))return;
+  try{await applyHash();}catch(e){}
   var he=$("hero3d");
   if(he){hero=makeViewer(he,{yaw:0.5,pitch:0.2,scale:1.5});if(st.mug)hero.yaw=0.5;}
-  if(!$("preset")){if(hero){drawViewer(hero,false);requestAnimationFrame(loop);}return;}
   var c3=$("c3d");
   if(c3){view3d=makeViewer(c3,{yaw:st.mug?0.5:(st.place==="decal"?0:0.4),pitch:0.2,scale:1.5});view3d.needsView="3d";}
-  writeInputs();bindInputs();bindDownloads();update();
+  writeInputs();bindInputs();bindDownloads();bindDesigner();refreshSaved();update();
   requestAnimationFrame(loop);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
