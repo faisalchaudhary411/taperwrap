@@ -3,8 +3,8 @@
   "short_name": "TaperWrap",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f4f0",
-  "theme_color": "#0f766e",
+  "background_color": "#eef4f3",
+  "theme_color": "#07312e",
   "icons": [
     {
       "src": "/icon-192.png",
