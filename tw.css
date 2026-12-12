@@ -17,7 +17,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.015em;line-height:1.15}
 .topnav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .topnav a{color:var(--hero-mute);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.92rem}
 .topnav a:hover,.topnav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
-@media (max-width:640px){.topnav a.opt{display:none}.topnav{flex-wrap:nowrap;gap:0}.topnav a{padding:6px 8px;font-size:.86rem}.brand{font-size:1.1rem}.brand img{width:30px;height:30px}}
+@media (max-width:640px){.topnav a.opt{display:none}.topnav{flex-wrap:nowrap;gap:0}.topnav a{padding:6px 8px;font-size:.86rem}@media (max-width:400px){.topnav a.opt2{display:none}}.brand{font-size:1.1rem}.brand img{width:30px;height:30px}}
 .hero{display:grid;gap:8px;padding-top:10px;padding-bottom:34px;align-items:center}
 @media (min-width:860px){.hero{grid-template-columns:1.1fr .9fr;gap:24px;padding-top:26px;padding-bottom:44px}}
 .hero h1{font-size:clamp(2.05rem,6.2vw,3.7rem);font-weight:700;margin:6px 0 14px;color:#fff}
