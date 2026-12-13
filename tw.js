@@ -463,6 +463,7 @@ function buildMockup(OW,OH,quality){
   return cv;
 }
 var mockSizes={square:[2000,2000],portrait:[1000,1500]};
+if(/[?&]pins=1/.test(location.search))window.TWPIN=function(w,h){var c=buildMockup(w,h,1);return c?c.toDataURL("image/png"):null;};
 
 /* ---------- readout / flat preview ---------- */
 var raf=0;
