@@ -148,3 +148,12 @@ footer.site p{margin:4px 0}footer.site .copy{color:var(--hero-ink)}footer.site .
 .chips button{border:1px solid var(--line,#cfe0de);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--brand,#0f766e);color:#fff;border-color:transparent}
 .dg-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+/* cookie bar */
+.cookiebar{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:620px;margin:0 auto;background:#07312e;color:#fff;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:.93rem}
+.cookiebar p{margin:0;flex:1 1 260px}
+.cookiebar a{color:#a9f0e6}
+.cookiebar div{display:flex;gap:8px}
+.cookiebar .btn{padding:8px 16px;font-size:.92rem}
+.cookiebar .btn:not(.alt){background:#fff;color:#07312e;border-color:#fff}
+.cookiebar .btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
