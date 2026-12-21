@@ -161,3 +161,13 @@ footer.site p{margin:4px 0}footer.site .copy{color:var(--hero-ink)}footer.site .
 .dg-batch{margin:14px 0 4px;border:1px solid var(--line,#2a3a3a);border-radius:10px;padding:10px 12px}
 .dg-batch summary{cursor:pointer;font-weight:600}
 .dg-batch textarea{width:100%;margin-top:8px;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#2a3a3a);background:transparent;color:inherit;resize:vertical}
+
+/* mini tools */
+.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0 26px}
+.mini .row{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:12px 0}
+.mini .check{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.mini canvas{max-width:100%;height:auto;max-height:420px;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(var(--chip) 0 25%,transparent 0 50%) 0 0/16px 16px;display:block;margin:12px 0}
+.mini select,.mini input[type=number]{font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+.mini .btn{padding:12px 20px}
+.mini .btn:disabled{opacity:.5;cursor:not-allowed}
+.mini .bad,.hint.bad{color:var(--err)}
