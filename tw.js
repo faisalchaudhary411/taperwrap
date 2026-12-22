@@ -21,6 +21,7 @@ function applyPreset(key){
 if(PRESETS[st.preset])applyPreset(st.preset);
 else if(TW.start){for(var k in TW.start)st[k]=TW.start[k];}
 if(TW.place)st.place=TW.place;
+if(TW.dtW)st.dtW=TW.dtW;
 
 var PREF_KEYS=["unit","meas","bleed","fit","dpi","mirror","guides","page","copies","expGuides","bg","layout","fmt"];
 try{var saved=JSON.parse(localStorage.getItem("tw-prefs")||"null");if(saved){PREF_KEYS.forEach(function(k){if(saved[k]!==undefined)st[k]=saved[k];});}}catch(e){}
@@ -875,7 +876,7 @@ var TEMPLATES=[
  {id:"thanks",name:"Thankful",bg:"stripes",c1:"#7a3e12",c2:"#c8641a",ps:6,text:"Thankful",sub:"",font:"pacifico",tc:"#fff4dc",stroke:"#4a2208",sw:3,size:28,rep:1},
  {id:"easter",name:"Some bunny",bg:"dots",c1:"#fff3b0",c2:"#9bd8f0",ps:12,text:"Some Bunny",sub:"loves you",font:"dancing",tc:"#7a4fb0",stroke:"#ffffff",sw:3,size:26,rep:1},
  {id:"teacher",name:"Teacher",bg:"checks",c1:"#fff7e6",c2:"#ffd166",ps:10,text:"Teach",sub:"Inspire",font:"playfair",tc:"#1b4332",stroke:"#ffffff",sw:3,size:34,rep:1},
- {id:"mama",name:"Mama",bg:"waves",c1:"#fde2e4",c2:"#f4a6b8",ps:8,text:"Mama",sub:"",font:"pacifico",tc:"#ffffff",stroke:"#b5446e",sw:3,size:34,rep:1},
+ {id:"mama2",name:"Mama waves",bg:"waves",c1:"#fde2e4",c2:"#f4a6b8",ps:8,text:"Mama",sub:"",font:"pacifico",tc:"#ffffff",stroke:"#b5446e",sw:3,size:34,rep:1},
  {id:"spring",name:"Hello spring",bg:"dots",c1:"#e6f4d7",c2:"#f6a6c1",ps:12,text:"Hello Spring",sub:"",font:"pacifico",tc:"#2f6b2f",stroke:"#ffffff",sw:3,size:22,rep:1}
 ];
 function heartPath(x,cx,cy,s){x.beginPath();x.moveTo(cx,cy+s*0.9);x.bezierCurveTo(cx-s*1.5,cy-s*0.1,cx-s*0.7,cy-s*1.1,cx,cy-s*0.35);x.bezierCurveTo(cx+s*0.7,cy-s*1.1,cx+s*1.5,cy-s*0.1,cx,cy+s*0.9);x.closePath();}
@@ -1289,9 +1290,25 @@ async function init(){
   if(he){hero=makeViewer(he,{yaw:0.5,pitch:0.2,scale:1.5});if(st.mug)hero.yaw=0.5;}
   var c3=$("c3d");
   if(c3){view3d=makeViewer(c3,{yaw:st.mug?0.5:(st.place==="decal"?0:0.4),pitch:0.2,scale:1.5});view3d.needsView="3d";}
-  writeInputs();bindInputs();bindDownloads();bindDesigner();bindCut();refreshSaved();update();
+  writeInputs();bindInputs();bindDownloads();bindDesigner();bindCut();refreshSaved();
+  try{await applyDeepDesign();}catch(e){}
+  update();
   requestAnimationFrame(loop);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-window.__TW={st:st,geom:geom,makeDXF:makeDXF};
+async function applyDeepDesign(){
+  if(location.hash.indexOf("#s=")===0||st.src)return;
+  var id=TW.design,m=/[?&]design=([a-z0-9]+)/.exec(location.search);if(m)id=m[1];
+  if(!id)return;
+  var t=TEMPLATES.filter(function(x){return x.id===id;})[0];if(!t)return;
+  D=JSON.parse(JSON.stringify(t));await loadFonts();
+  var d=designDims(),c=drawDesign(D,d.W,d.H);
+  st.src=c.getContext("2d").getImageData(0,0,d.W,d.H);st.srcName="Made here: "+(D.text||"design");st.recipe=JSON.parse(JSON.stringify(D));
+  writeInputs();
+}
+async function tplPreview(id,w,h){
+  var t=TEMPLATES.filter(function(x){return x.id===id;})[0];if(!t)return null;
+  await loadFonts();return drawDesign(t,w,h).toDataURL("image/png");
+}
+window.__TW={st:st,geom:geom,makeDXF:makeDXF,tplPreview:tplPreview,TEMPLATES:TEMPLATES};
 })();
