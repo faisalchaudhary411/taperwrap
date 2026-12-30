@@ -520,7 +520,21 @@ function drawMock(){
 /* ---------- downloads ---------- */
 function slug(){return st.preset==="custom"?"custom":st.preset;}
 function nameFor(g,ext){return "taperwrap-"+(g.decalOnly?"decal":slug())+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in."+ext;}
-function download(blob,name){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);}
+function trackEvent(name,params){
+  if(typeof window.gtag!=="function")return;
+  var data=params||{};
+  data.page_path=location.pathname;
+  window.gtag("event",name,data);
+}
+function download(blob,name){
+  var file=String(name||""),ext=(file.split(".").pop()||"").toLowerCase(),kind="wrap_template";
+  if(file.indexOf("taperwrap-blank-")===0)kind="blank_template";
+  else if(file.indexOf("taperwrap-mockup-")===0)kind="mockup";
+  else if(file.indexOf("taperwrap-cut-")===0)kind="cut_file";
+  else if(/-names\.zip$/i.test(file))kind="batch_names";
+  trackEvent("template_download",{file_format:ext,export_type:kind});
+  var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);
+}
 function busy(btn,on,label){if(window.TWFX){if(on)TWFX.start(btn,label);else TWFX.finish(btn,label);return;}btn.disabled=on;btn.textContent=on?"…":label;}
 function wait(){return new Promise(function(r){setTimeout(r,40);});}
 function toBlob(c,type,q){return new Promise(function(res){c.toBlob(res,type,q);});}
@@ -943,6 +957,7 @@ async function openDesigner(){
   if(!D){D=JSON.parse(JSON.stringify(st.recipe||TEMPLATES[0]));}
   if(!$("dgTpl").children.length){TEMPLATES.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="linkbtn";b.dataset.tpl=t.id;b.textContent=t.name;b.addEventListener("click",function(){D=JSON.parse(JSON.stringify(t));setDesignerInputs();drawDesignerPreview();});$("dgTpl").appendChild(b);});}
   if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+  trackEvent("design_maker_open");
   setDesignerInputs();await loadFonts();drawDesignerPreview();
 }
 function bindDesigner(){
@@ -954,6 +969,7 @@ function bindDesigner(){
   $("dgUse").addEventListener("click",async function(){
     readDesigner();await loadFonts();var d=designDims(),c=drawDesign(D,d.W,d.H);
     st.src=c.getContext("2d").getImageData(0,0,d.W,d.H);st.srcName="Made here: "+(D.text||"design");st.recipe=JSON.parse(JSON.stringify(D));
+    trackEvent("design_applied",{design_template:D.id||"custom"});
     dlg.close?dlg.close():dlg.removeAttribute("open");writeInputs();update();
   });
 }
@@ -994,6 +1010,7 @@ async function batchNames(){
       files.push({name:"taperwrap-"+slug()+"-"+base+".png",data:pngWithDpi(buf,dpi)});
     }
     download(makeZip(files),"taperwrap-"+slug()+"-"+files.length+"-names.zip");
+    trackEvent("batch_names_export",{file_count:files.length,file_format:"png_zip"});
     msg.textContent="Done. "+files.length+" file"+(files.length===1?"":"s")+" at "+dpi+" DPI in one ZIP.";
   }catch(e){msg.textContent="That was too much for this device. Try fewer names.";}
   st.src=saveSrc;btn.disabled=false;
