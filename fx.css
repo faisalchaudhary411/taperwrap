@@ -1,0 +1,172 @@
+/* TaperWrap motion layer: search expand, skeleton handoff, tab pill glide, toggle squash,
+   origin-aware menus, magnetic buttons, button to progress, velocity tilt, hold to confirm, liquid heart.
+   Everything here is progressive: without fx.js the site works exactly as before. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- Cuppy toast ---------- */
+.fx-toast{position:fixed;left:50%;bottom:22px;z-index:70;display:flex;align-items:center;gap:10px;max-width:min(92vw,420px);padding:8px 18px 8px 10px;background:var(--surface);color:var(--ink);border:2px solid var(--border-strong);border-radius:var(--radius-pill);box-shadow:var(--shadow-stamp);font:700 .95rem var(--font);transform:translate(-50%,24px) scale(.8);opacity:0;pointer-events:none;transition:transform .38s var(--spring),opacity .2s}
+.fx-toast.on{transform:translate(-50%,0) scale(1);opacity:1}
+.fx-toast img{width:34px;height:34px;flex:none}
+.fx-toast.on img{animation:fx-hop .6s var(--spring)}
+@keyframes fx-hop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9px) scale(.9,1.12)}60%{transform:translateY(0) scale(1.14,.86)}100%{transform:translateY(0) scale(1,1)}}
+.tw-brand:hover .tw-brand-logo{animation:fx-hop .6s var(--spring)}
+
+/* ---------- 1. Search expand ---------- */
+.fx-search{position:relative;flex:none;margin-left:auto;display:flex;align-items:center}
+.fx-search-form{display:flex;align-items:center;height:42px;width:42px;border:2px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-2);overflow:hidden;transition:width .42s var(--spring),background .2s,box-shadow .2s}
+.fx-search.open .fx-search-form{width:min(300px,calc(100vw - 48px));background:var(--surface);box-shadow:var(--shadow-stamp-sm)}
+.fx-search-btn{flex:none;width:38px;height:38px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);cursor:pointer;border-radius:50%}
+.fx-search-btn svg{width:20px;height:20px;transition:transform .42s var(--spring)}
+.fx-search.open .fx-search-btn svg{transform:rotate(-12deg) scale(.92)}
+.fx-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 .95rem var(--font);padding:0 12px 0 0;outline:0;opacity:0;transition:opacity .2s}
+.fx-search.open input{opacity:1;transition-delay:.12s}
+.fx-search input::placeholder{color:var(--ink-muted);font-weight:500}
+.fx-results{position:absolute;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 24px));max-height:min(60vh,420px);overflow:auto;background:var(--surface);border:2px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-stamp);padding:6px;transform-origin:calc(100% - 20px) 0;transform:scale(.6);opacity:0;visibility:hidden;transition:transform .36s var(--spring),opacity .16s,visibility 0s .36s;z-index:60}
+.fx-search.open .fx-results.has{transform:scale(1);opacity:1;visibility:visible;transition-delay:0s}
+.fx-results a{display:block;padding:9px 12px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.fx-results a b{display:block;font-size:.95rem}
+.fx-results a span{display:block;font-size:.82rem;color:var(--ink-muted);margin-top:1px}
+.fx-results a:hover,.fx-results a.sel{background:var(--primary-soft)}
+.fx-results mark{background:transparent;color:inherit;box-shadow:inset 0 -.45em 0 color-mix(in srgb,var(--primary) 55%,transparent)}
+.fx-results .none{padding:14px 12px;color:var(--ink-muted);font-size:.92rem}
+.fx-results .none img{width:34px;height:34px;float:left;margin:-3px 10px 0 0}
+@media (max-width:780px){
+  .tw-nav-inner{position:relative}
+  .fx-search{position:absolute;right:10px;top:8px}
+  .fx-search.open{left:10px}
+  .fx-search.open .fx-search-form{width:100%}
+  .fx-search .fx-results{right:0;left:0;width:auto}
+  .tw-brand-name{transition:opacity .2s}
+  .fx-open-search .tw-brand-name,.fx-open-search .tw-brand-logo{opacity:0}
+}
+
+/* ---------- 2. Skeleton handoff ---------- */
+@keyframes fx-shim{to{background-position:-200% 0}}
+.fx-skel{background:linear-gradient(100deg,var(--bg-accent) 30%,var(--primary-soft) 50%,var(--bg-accent) 70%) 0 0/200% 100%!important;animation:fx-shim 1.3s linear infinite;color:transparent}
+.fx-skel-box{position:relative;border-radius:var(--radius-md);overflow:hidden}
+.fx-skel-box::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--bg-accent) 30%,var(--primary-soft) 50%,var(--bg-accent) 70%) 0 0/200% 100%;animation:fx-shim 1.3s linear infinite;transition:opacity .45s;border-radius:inherit}
+.fx-skel-box.done::after{opacity:0;pointer-events:none}
+img.fx-in{animation:fx-handoff .55s var(--ease-out)}
+@keyframes fx-handoff{from{opacity:0;filter:blur(10px);transform:scale(1.03)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+.fx-results .sk{height:44px;margin:4px;border-radius:12px;background:linear-gradient(100deg,var(--bg-accent) 30%,var(--primary-soft) 50%,var(--bg-accent) 70%) 0 0/200% 100%;animation:fx-shim 1.3s linear infinite}
+
+/* ---------- 3. Tab pill glide ---------- */
+.fx-glide-host{position:relative}
+.fx-glide{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:var(--radius-pill);background:var(--primary);border:2px solid var(--border-strong);box-shadow:var(--shadow-stamp-sm);transition:transform .45s var(--spring),width .45s var(--spring),height .3s,opacity .2s;opacity:0}
+.fx-glide.on{opacity:1}
+.fx-glide.first{transition:none}
+.tabs.fx-glide-host button,.seg.fx-glide-host button{position:relative;z-index:1}
+.tabs.fx-glide-host button[aria-selected=true]{background:transparent;border-color:transparent;box-shadow:none}
+.tabs.fx-glide-host button:not([aria-selected=true]){background:transparent}
+.seg.fx-glide-host{overflow:hidden}
+.seg.fx-glide-host .fx-glide{border-radius:0;border:0;box-shadow:none}
+.seg.fx-glide-host button[aria-pressed=true]{background:transparent}
+.tw-nav-links.fx-glide-host .fx-glide{background:var(--primary-soft);border-color:var(--border-strong);box-shadow:none}
+.tw-nav-links.fx-glide-host .tw-nav-pill{position:relative;z-index:1}
+.tw-nav-links.fx-glide-host .tw-nav-pill:hover{background:transparent}
+.tw-nav-links.fx-glide-host .tw-nav-pill[aria-current=page]{background:transparent}
+
+/* ---------- 4. Toggle squash ---------- */
+.check input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:46px;height:28px;margin:0;border-radius:999px;border:2px solid var(--border-strong);background:var(--surface-2);cursor:pointer;transition:background .25s;accent-color:auto}
+.check input[type=checkbox]::before{content:"";position:absolute;left:2px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:999px;background:var(--surface);border:2px solid var(--border-strong);box-sizing:border-box;transform:translateX(0);transition:transform .42s var(--spring);transform-origin:left center}
+.check input[type=checkbox]:checked{background:var(--secondary)}
+.check input[type=checkbox]:checked::before{transform:translateX(18px);transform-origin:right center}
+.check input[type=checkbox].sq:checked::before{animation:fx-sq-on .46s var(--ease-out)}
+.check input[type=checkbox].sq:not(:checked)::before{animation:fx-sq-off .46s var(--ease-out)}
+@keyframes fx-sq-on{0%{transform:translateX(0) scale(1,1)}35%{transform:translateX(8px) scale(1.7,.8)}70%{transform:translateX(19px) scale(.9,1.1)}100%{transform:translateX(18px) scale(1,1)}}
+@keyframes fx-sq-off{0%{transform:translateX(18px) scale(1,1)}35%{transform:translateX(10px) scale(1.7,.8)}70%{transform:translateX(-1px) scale(.9,1.1)}100%{transform:translateX(0) scale(1,1)}}
+.check input[type=checkbox]:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+/* ---------- 5. Origin-aware menus ---------- */
+.fx-pop{position:fixed;z-index:65;background:var(--surface);border:2px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-stamp);padding:10px;transform:scale(.55);opacity:0;visibility:hidden;transition:transform .4s var(--spring),opacity .16s,visibility 0s .4s}
+.fx-pop.open{transform:scale(1);opacity:1;visibility:visible;transition-delay:0s}
+.fx-pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fx-pop-grid a{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:14px;background:var(--surface-2);border:2px solid var(--border);text-decoration:none;color:var(--ink)}
+.fx-pop-grid a b{font-size:.92rem}
+.fx-pop-grid a span{font-size:.78rem;color:var(--ink-muted)}
+.fx-pop-grid a:hover,.fx-pop-grid a:focus-visible{border-color:var(--border-strong);background:var(--primary-soft)}
+.fx-pop-foot{display:block;margin-top:8px;text-align:center;font-weight:700;font-size:.9rem;color:var(--link)}
+.tw-nav-pill.fx-menu-btn{background:transparent;cursor:pointer;font-family:var(--font)}
+.tw-nav-pill.fx-menu-btn::after{content:"";display:inline-block;margin-left:7px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s var(--spring)}
+.tw-nav-pill.fx-menu-btn[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+@keyframes fx-dialog-in{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+dialog.fx-from[open]{animation:fx-dialog-in .46s var(--spring)}
+dialog.fx-from[open]::backdrop{animation:fx-fade .3s}
+@keyframes fx-fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- 6. Magnetic buttons ---------- */
+.fx-mag{--mx:0px;--my:0px;transition:transform .5s var(--spring),background .15s,box-shadow .15s!important;will-change:transform}
+.fx-mag.fx-near{transition:transform .12s linear,background .15s,box-shadow .15s!important}
+.fx-mag,.fx-mag:hover{transform:translate(var(--mx),var(--my))!important}
+.fx-mag:hover{transform:translate(var(--mx),calc(var(--my) - 2px))!important}
+.fx-mag:active{transform:translate(var(--mx),calc(var(--my) + 2px))!important}
+
+/* ---------- 7. Button to progress ---------- */
+.fx-prog,.fx-prog:disabled{position:relative;overflow:hidden;opacity:1!important;cursor:progress;min-width:var(--w,0px);color:transparent!important;background:var(--surface-2)!important;border-color:var(--border-strong);box-shadow:var(--shadow-stamp-sm);transform:none;transition:min-width .35s var(--spring),background .2s}
+.fx-prog::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--primary);transition:width .25s linear}
+.fx-prog::after{content:attr(data-fx-label);position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font:inherit;font-weight:800;white-space:nowrap}
+.fx-prog.fx-done,.fx-prog.fx-done:disabled{background:var(--secondary)!important;cursor:default}
+.fx-prog.fx-done::before{width:100%;background:var(--secondary)}
+.fx-prog.fx-done::after{color:#fff;animation:fx-pop .4s var(--spring)}
+.fx-prog.fx-fail,.fx-prog.fx-fail:disabled{background:var(--err,#b3261e)!important}
+.fx-prog.fx-fail::before{width:100%;background:var(--err,#b3261e)}
+.fx-prog.fx-fail::after{color:#fff}
+@keyframes fx-pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+
+/* ---------- 8. Velocity tilt ---------- */
+.fx-tilt{transform:perspective(760px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow .2s,background .2s,border-color .2s;transform-style:flat}
+.fx-tilt.fx-tilting{will-change:transform}
+.tw-preset-card.fx-tilt:hover{transform:perspective(760px) translateY(-2px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.dgcard.fx-tilt img{transition:box-shadow .14s}
+.dgcard.fx-tilt:hover img{transform:none}
+
+/* ---------- 9. Hold to confirm ---------- */
+[data-hold]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[data-hold]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--hold,0)*100%);background:color-mix(in srgb,var(--err,#b3261e) 30%,transparent);pointer-events:none}
+[data-hold].holding{border-color:var(--err,#b3261e);animation:fx-hold-tremor .12s linear infinite}
+[data-hold].shake{animation:fx-shake .4s}
+@keyframes fx-hold-tremor{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
+@keyframes fx-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+
+/* ---------- 10. Liquid heart ---------- */
+.lheart{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;flex:none;vertical-align:middle}
+.lheart svg{width:100%;height:100%;overflow:visible}
+.lheart .lh-fill{transform:translateY(26px);transition:transform .9s var(--ease-out)}
+.lheart.on .lh-fill{transform:translateY(0)}
+.lheart .lh-wave{animation:fx-slosh 1.6s linear infinite}
+@keyframes fx-slosh{to{transform:translateX(-24px)}}
+.lheart .lh-line{fill:none;stroke:var(--border-strong);stroke-width:1.8;stroke-linejoin:round}
+.lheart.pop{animation:fx-heart-pop .7s var(--spring)}
+@keyframes fx-heart-pop{0%{transform:scale(1)}25%{transform:scale(.78,1.18)}55%{transform:scale(1.22,.86)}100%{transform:scale(1)}}
+.lheart .drop{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--primary);opacity:0}
+.lheart.pop .drop{animation:fx-drop .7s var(--ease-out)}
+@keyframes fx-drop{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.btn .lheart{margin-right:8px;width:22px;height:22px;margin-top:-3px}
+.dgwrap{position:relative}
+.dgwrap .heart{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:2px solid var(--border-strong);box-shadow:var(--shadow-stamp-sm);cursor:pointer;padding:0}
+.dgwrap .heart:active{transform:translateY(2px);box-shadow:none}
+.dgwrap .heart .lheart{width:24px;height:24px}
+.fx-favbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.fx-favbar button{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--border);background:var(--surface-2);border-radius:var(--radius-pill);padding:6px 14px;font:700 .9rem var(--font);color:var(--ink);cursor:pointer}
+.fx-favbar button[aria-pressed=true]{border-color:var(--border-strong);background:var(--primary-soft)}
+.fx-favbar .lheart{width:20px;height:20px}
+.fx-favempty{display:none;padding:18px;border:2px dashed var(--border-strong);border-radius:var(--radius-md);background:var(--surface-2);font-weight:600;margin:10px 0}
+.fx-favonly .dgwrap:not(.is-fav){display:none}
+.fx-favonly .fx-favempty.show{display:block}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .fx-toast,.fx-toast.on,.fx-search-form,.fx-glide,.fx-pop,.fx-results,.check input[type=checkbox]::before,.lheart .lh-fill,.fx-mag,.fx-prog,.fx-prog::before{transition:none!important}
+  .fx-skel,.fx-skel-box::after,.lheart .lh-wave,.fx-results .sk{animation:none!important}
+  img.fx-in,dialog.fx-from[open],.tw-brand:hover .tw-brand-logo,.fx-toast.on img,.lheart.pop,.lheart.pop .drop,[data-hold].holding,[data-hold].shake,.check input.sq::before{animation:none!important}
+}
+
+/* ---------- header fit between phone and desktop ---------- */
+@media (min-width:781px) and (max-width:960px){
+  .tw-nav-inner{gap:6px;padding-left:12px;padding-right:10px}
+  .tw-nav-links .tw-nav-pill{padding:7px 9px;font-size:.88rem}
+  .tw-nav-links{gap:0}
+  .tw-brand{font-size:1.12rem;gap:7px}
+  .tw-brand-logo{width:38px;height:38px}
+}
+.fx-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;height:16px;width:16px;margin-right:12px;cursor:pointer;background:var(--ink-muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center/contain no-repeat}

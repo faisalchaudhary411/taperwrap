@@ -521,7 +521,7 @@ function drawMock(){
 function slug(){return st.preset==="custom"?"custom":st.preset;}
 function nameFor(g,ext){return "taperwrap-"+(g.decalOnly?"decal":slug())+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in."+ext;}
 function download(blob,name){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);}
-function busy(btn,on,label){btn.disabled=on;btn.textContent=on?"…":label;}
+function busy(btn,on,label){if(window.TWFX){if(on)TWFX.start(btn,label);else TWFX.finish(btn,label);return;}btn.disabled=on;btn.textContent=on?"…":label;}
 function wait(){return new Promise(function(r){setTimeout(r,40);});}
 function toBlob(c,type,q){return new Promise(function(res){c.toBlob(res,type,q);});}
 function tooBig(g,dpi){if(g.W*dpi*g.H*dpi>45e6){setErr("That template is very large for this device. Try 150 DPI.");return true;}return false;}
@@ -712,6 +712,7 @@ function bindDownloads(){
   });
   $("bDxf").addEventListener("click",function(){
     var g=exportGeom(geom(st));if(g.error)return;
+    if(window.TWFX)TWFX.quick(this,"DXF");
     download(new Blob([makeDXF(g)],{type:"application/dxf"}),nameFor(g,"dxf"));
   });
   $("bMock").addEventListener("click",async function(){
@@ -725,7 +726,7 @@ function bindDownloads(){
 }
 
 /* ---------- helpers for blank files, quality, save and share ---------- */
-function setErr(t){var e=$("err");if(e)e.textContent=t;}
+function setErr(t){if(window.TWFX&&t)TWFX.fail();var e=$("err");if(e)e.textContent=t;}
 function withState(over,fn){
   var bak={},k;for(k in over){bak[k]=st[k];st[k]=over[k];}
   var done=function(){for(var k2 in bak)st[k2]=bak[k2];};
@@ -738,7 +739,7 @@ function blankState(key){
 }
 async function blankDownload(key,fmt,btn){
   if(!PRESETS[key])return;
-  var label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="…";}
+  var label=btn?btn.textContent:"";if(btn)busy(btn,true,label);
   await wait();
   try{
     await withState(blankState(key),async function(){
@@ -750,7 +751,7 @@ async function blankDownload(key,fmt,btn){
       else if(fmt==="dxf"){download(new Blob([makeDXF(g)],{type:"application/dxf"}),nm+"dxf");}
     });
   }catch(e){setErr("Couldn't create that file on this device.");}
-  if(btn){btn.disabled=false;btn.textContent=label;}
+  if(btn)busy(btn,false,label);
 }
 function bindBlank(){
   document.addEventListener("click",function(e){
@@ -1188,11 +1189,11 @@ function bindCut(){
   $("cutClear").addEventListener("click",function(){st.cut=null;cutErr="";writeInputs();update();});
   $("bCutSvg").addEventListener("click",function(){
     var g=geom(st);if(g.error||!st.cut)return;
-    download(new Blob([makeCutSVG(g)],{type:"image/svg+xml"}),"taperwrap-cut-"+slug()+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in.svg");
+    if(window.TWFX)TWFX.quick(this,"Cut SVG");download(new Blob([makeCutSVG(g)],{type:"image/svg+xml"}),"taperwrap-cut-"+slug()+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in.svg");
   });
   $("bCutDxf").addEventListener("click",function(){
     var g=geom(st);if(g.error||!st.cut)return;
-    download(new Blob([makeCutDXF(g)],{type:"application/dxf"}),"taperwrap-cut-"+slug()+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in.dxf");
+    if(window.TWFX)TWFX.quick(this,"Cut DXF");download(new Blob([makeCutDXF(g)],{type:"application/dxf"}),"taperwrap-cut-"+slug()+"-"+g.W.toFixed(2)+"x"+g.H.toFixed(2)+"in.dxf");
   });
 }
 
