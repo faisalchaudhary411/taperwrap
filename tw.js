@@ -218,7 +218,7 @@ function render(g,dpi,o,c){
 }
 
 /* ---------- 3D cup: small software ray caster (no libraries) ---------- */
-function buildModel(g){
+function buildModel(g,showTaper){
   var segs=[],discs=[],m={segs:segs,discs:discs,handle:null},r;
   if(st.mug){
     var D=st.mugD||3.2,H=Math.max(st.mugH||3.8,st.h+0.1);r=D/2;
@@ -232,6 +232,7 @@ function buildModel(g){
     m.ext=1.3;
   }else{
     var rt=st.top/(2*PI),rb=st.shape==="straight"?rt:st.bot/(2*PI);
+    if(showTaper&&st.shape!=="straight"&&rb<rt){var q=rb/rt;if(q>0.85)rb=rt*Math.max(0.84,1-(1-q)*2.6);}
     var hp=st.h,bh=0.35,rimh=0.26,lidh=Math.min(0.6,hp*0.09+0.28),yl;
     segs.push({kind:"steel",y0:0,y1:bh,r0:rb*0.9,r1:rb});
     segs.push({kind:"art",y0:bh,y1:bh+hp,r0:rb,r1:rt});
@@ -369,7 +370,7 @@ function cupExtent(m,pitch){
 /* ---------- viewers (hero + 3D tab) ---------- */
 var viewers=[];
 function makeViewer(el,opts){
-  var v={el:el,yaw:opts.yaw||0,pitch:opts.pitch||0.22,auto:!reduceMotion&&opts.auto!==false,visible:true,drag:null,scale:opts.scale||1,lastDraw:0,userTouched:false};
+  var v={el:el,yaw:opts.yaw||0,pitch:opts.pitch||0.22,auto:!reduceMotion&&opts.auto!==false,visible:true,drag:null,scale:opts.scale||1,showTaper:!!opts.showTaper,lastDraw:0,userTouched:false};
   viewers.push(v);
   if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){v.visible=e.isIntersecting;});}).observe(el);}
   el.addEventListener("pointerdown",function(e){v.drag={x:e.clientX,yaw:v.yaw};v.userTouched=true;try{el.setPointerCapture(e.pointerId);}catch(_){}});
@@ -382,7 +383,7 @@ function makeViewer(el,opts){
 function drawViewer(v,fast){
   var g=geom(st);if(g.error)return;
   var el=v.el,r=el.getBoundingClientRect();if(r.width<10||r.height<10)return;
-  var m=buildModel(g),a=artFor(g),dpr=Math.min(window.devicePixelRatio||1,2);
+  var m=buildModel(g,v.showTaper),a=artFor(g),dpr=Math.min(window.devicePixelRatio||1,2);
   var sc=fast?Math.min(v.scale,1):Math.min(dpr,v.scale>1?v.scale:dpr);
   if(fast)sc=Math.min(1,dpr);
   var W=Math.max(40,Math.round(r.width*sc)),Hh=Math.max(40,Math.round(r.height*sc));
@@ -502,6 +503,7 @@ function drawAll(){
 function drawFlat(g){
   var pv=$("pv"),dpr=window.devicePixelRatio||1,box=$("pwrap");
   var availW=Math.max(120,box.clientWidth-20),availH=Math.min(460,window.innerHeight*0.6);
+  if(window.innerWidth<960&&$("viewer"))availH=Math.min(availH,Math.max(120,window.innerHeight*0.27));
   var k=Math.min(availW/g.W,availH/g.H);
   var cs=getComputedStyle(document.documentElement);
   render(g,k*dpr,{fill:st.src?null:cs.getPropertyValue("--tint").trim()||"#e0efed",guides:st.guides,outline:cs.getPropertyValue("--ink").trim()||"#222",lw:1.25*dpr},pv);
@@ -1305,7 +1307,7 @@ async function init(){
   if(!$("preset"))return;
   try{await applyHash();}catch(e){}
   var he=$("hero3d");
-  if(he){hero=makeViewer(he,{yaw:0.5,pitch:0.2,scale:1.5});if(st.mug)hero.yaw=0.5;}
+  if(he){hero=makeViewer(he,{yaw:0.5,pitch:0.2,scale:1.5,showTaper:true});if(st.mug)hero.yaw=0.5;}
   var c3=$("c3d");
   if(c3){view3d=makeViewer(c3,{yaw:st.mug?0.5:(st.place==="decal"?0:0.4),pitch:0.2,scale:1.5});view3d.needsView="3d";}
   writeInputs();bindInputs();bindDownloads();bindDesigner();bindCut();refreshSaved();
