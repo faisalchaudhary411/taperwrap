@@ -176,7 +176,7 @@ figcaption{font-size:.86rem;color:var(--ink-muted);margin-top:8px}
 .prose .updated{color:var(--ink-muted);font-size:.9rem}
 .contact-card{background:var(--surface);border:2px solid var(--border-strong);border-radius:var(--radius-md);padding:18px;margin:16px 0;box-shadow:var(--shadow-stamp-sm)}
 .contact-card a.btn{display:inline-block;text-decoration:none;margin-top:6px}
-.explore{display:grid;gap:8px 32px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.explore h3{margin:8px 0}.explore ul{margin:0;padding-left:18px}.explore li{margin:4px 0}
+.explore{display:grid;gap:22px}
 details{border:2px solid var(--border);border-radius:var(--radius-sm);padding:2px 14px;margin:8px 0;background:var(--surface)}
 details[open]{border-color:var(--border-strong)}
 summary{cursor:pointer;font-weight:700;padding:10px 0}
@@ -248,3 +248,17 @@ footer.site p{margin:4px 0}footer.site .copy{color:var(--footer-ink);font-weight
 .dgcard span{display:block;margin-top:6px;font-weight:700;font-size:.95rem}
 .dgcard:hover img,.dgcard:focus-visible img{box-shadow:var(--shadow-stamp);transform:translateY(-2px)}
 .dgcard img{transition:transform .14s,box-shadow .14s}
+
+/* grouped link cards (All tools and guides) */
+.xg{margin:0}.xg h3{margin:0 0 10px;font-size:1.05rem}
+.xl{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.xl li{margin:0}
+.xl a.lk{display:flex;flex-direction:column;gap:2px;height:100%;padding:11px 14px;background:var(--surface);border:2px solid var(--border);border-radius:16px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.xl a.lk b{font-weight:700;line-height:1.25}
+.xl a.lk span{font-size:.82rem;color:var(--ink-muted);line-height:1.3}
+.xl a.lk:hover,.xl a.lk:focus-visible{border-color:var(--border-strong);box-shadow:3px 3px 0 var(--border-strong);transform:translate(-1px,-1px)}
+.xl a.lk:active{transform:none;box-shadow:none}
+@media (max-width:560px){.xl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.xl a.lk{padding:10px 12px;border-radius:14px}.xl a.lk b{font-size:.93rem}.xl a.lk span{font-size:.78rem}}
+.chart-first{padding-top:6px;scroll-margin-top:12px}
+#size-table{scroll-margin-top:12px}
+.table-wrap th:nth-child(2),.table-wrap td:nth-child(2){white-space:nowrap}

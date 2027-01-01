@@ -121,7 +121,8 @@ dialog.fx-from[open]::backdrop{animation:fx-fade .3s}
 .dgcard.fx-tilt:hover img{transform:none}
 
 /* ---------- 9. Hold to confirm ---------- */
-[data-hold]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[data-hold]{position:relative;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+[data-hold].armed{border-color:var(--err,#b3261e);color:var(--err,#b3261e);background:color-mix(in srgb,var(--err,#b3261e) 12%,transparent)}
 [data-hold]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--hold,0)*100%);background:color-mix(in srgb,var(--err,#b3261e) 30%,transparent);pointer-events:none}
 [data-hold].holding{border-color:var(--err,#b3261e);animation:fx-hold-tremor .12s linear infinite}
 [data-hold].shake{animation:fx-shake .4s}
